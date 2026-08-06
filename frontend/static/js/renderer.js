@@ -22,8 +22,11 @@
 /** GPU 细胞实例数上限。64K × 20B = 1.25MB 上传，瞬时完成。 */
 const MAX_POINTS = 65536;
 
-/** 出生脉冲的帧数（出生后白热放大的持续帧数）。 */
-const BIRTH_FLASH_FRAMES = 10;
+/**
+ * 出生脉冲的帧数（出生后白热放大的持续帧数）。
+ * 导出供 main.js 的出生动画记录年龄用（与 WGSL 着色器中的 10u 保持一致）。
+ */
+export const BIRTH_FLASH_FRAMES = 10;
 
 /**
  * 状态调色板（与亮色背景对比强烈的深色系）。

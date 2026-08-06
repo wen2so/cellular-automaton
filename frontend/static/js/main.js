@@ -22,7 +22,7 @@
 // =============================================================================
 
 import { OrbitCamera } from "./camera.js";
-import { CellRenderer } from "./renderer.js";
+import { CellRenderer, BIRTH_FLASH_FRAMES } from "./renderer.js";
 import { CellStore, WSClient, MAX_RENDER } from "./wsClient.js";
 import { UI } from "./ui.js";
 
@@ -117,7 +117,7 @@ const birthAges = new Map();
 function markBorn(cells) {
   for (const c of cells) {
     if (c[4] > 0 && c[3] === 0) {
-      birthAges.set(packCoord(c[0], c[1], c[2]), BIRTH_FLASH_FRAMES);
+      birthAges.set(store._packKey(c[0], c[1], c[2]), BIRTH_FLASH_FRAMES);
     }
   }
 }
@@ -129,11 +129,6 @@ function ageBirths() {
     if (v <= 1) birthAges.delete(k);
     else birthAges.set(k, v - 1);
   }
-}
-
-/** 3D 坐标 → 表 key（与后端 pack_keys 一致）。 */
-function packCoord(x, y, z) {
-  return x * 4398046511104 + y * 2097152 + z + 1048576;
 }
 
 /**
@@ -420,7 +415,7 @@ function renderFrame() {
     let n = 0;
     store.forEach((x, y, z, state) => {
       if (n < MAX_RENDER) {
-        const age = birthAges.get(packCoord(x, y, z)) || 0;
+        const age = birthAges.get(store._packKey(x, y, z)) || 0;
         renderCells[n++] = {
           x, y, z, state, age,
           // 大小系数：位置哈希（星星般随机大小）+ 状态越高越大

@@ -254,11 +254,11 @@ class SimulationSession:
                 diff = self.engine.set_cells(cells, state=state)
         except ValueError as exc:
             # 坐标越界等错误 → 告知客户端但不中断会话
-            self._queue.put_nowait({"type": "error", "message": str(exc)})
+            await self._enqueue({"type": "error", "message": str(exc)})
             return
         # 增量 diff 推送（前端本地应用，无清空）
         # 标记为"绘制"类型：队列满时不可丢弃（丢弃会导致前端失步）
-        self._queue.put_nowait({
+        await self._enqueue({
             "type": "draw_diff",
             "cells": diff,
             "stats": self._stats(),
@@ -274,7 +274,7 @@ class SimulationSession:
         pattern_id = str(msg.get("pattern", ""))
         coords = get_pattern(pattern_id)
         if coords is None:
-            self._queue.put_nowait({"type": "error", "message": f"Unknown pattern: {pattern_id}"})
+            await self._enqueue({"type": "error", "message": f"Unknown pattern: {pattern_id}"})
             return
         # 中心坐标（图案以其包围盒中心对齐放置点）
         cx = int(round(msg.get("x", 0)))
@@ -294,9 +294,9 @@ class SimulationSession:
             async with self._engine_lock:
                 diff = self.engine.set_cells(placed)
         except ValueError as exc:
-            self._queue.put_nowait({"type": "error", "message": str(exc)})
+            await self._enqueue({"type": "error", "message": str(exc)})
             return
-        self._queue.put_nowait({
+        await self._enqueue({
             "type": "draw_diff",
             "cells": diff,
             "stats": self._stats(),
@@ -325,7 +325,7 @@ class SimulationSession:
                 if x * x + y * y + z * z <= span * span:
                     cells.append((x, y, z))
             self.engine.set_cells(cells)
-        self._queue.put_nowait(self._build_init_message())
+        await self._enqueue(self._build_init_message())
 
     async def _run_single_step(self) -> None:
         """执行一次单步演化并推送 diff（步进命令专用）。
