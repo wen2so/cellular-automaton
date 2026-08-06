@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Particle Field · WebGPU Infinite Space</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- ======================= WebGPU Canvas ======================= -->
+  <canvas id="canvas"></canvas>
+
+  <!-- ======================= Top Toolbar ======================= -->
+  <header id="toolbar">
+    <div class="brand">
+      <h1>Particle Field</h1>
+      <span class="subtitle">WebGPU · Infinite Space</span>
+    </div>
+
+    <!-- Playback controls -->
+    <div class="group">
+      <button id="btn-play" class="primary" title="Space">▶ Run</button>
+      <button id="btn-step" title="Single step (S)">⏭ Step</button>
+      <button id="btn-clear" title="Clear all particles">🗑 Clear</button>
+      <button id="btn-reseed" title="Random seed particles">🎲 Random</button>
+    </div>
+
+    <!-- Speed control -->
+    <div class="group speed">
+      <label for="tps">Speed</label>
+      <input type="range" id="tps" min="1" max="120" step="1" value="10">
+      <span id="tps-value">10 t/s</span>
+    </div>
+
+    <!-- Stats -->
+    <div class="group stats">
+      <span id="stat-cells">Particles: 0</span>
+      <span id="stat-tick">tick: 0</span>
+      <span id="stat-fps">fps: --</span>
+    </div>
+
+    <!-- Brush tools -->
+    <div class="group brush">
+      <label>Brush</label>
+      <div class="brush-row">
+        <button id="brush-draw" class="active" title="Left-click draw / Right-click erase">✏ Draw</button>
+        <button id="brush-eraser" title="Toggle erase mode">🧽 Erase</button>
+        <select id="brush-size" title="Brush radius">
+          <option value="1">1×1</option>
+          <option value="2">2×2</option>
+          <option value="4">4×4</option>
+          <option value="8">8×8</option>
+        </select>
+        <select id="layer-select" title="Draw layer (z coordinate)">
+          <option value="-2">z=-2</option>
+          <option value="-1">z=-1</option>
+          <option value="0" selected>z=0</option>
+          <option value="1">z=1</option>
+          <option value="2">z=2</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- State picker (multi-state rules) -->
+    <div class="group" id="state-picker" hidden>
+      <label for="brush-state">State</label>
+      <select id="brush-state"></select>
+    </div>
+  </header>
+
+  <!-- ======================= Right Rules Panel ======================= -->
+  <button id="panel-toggle" title="Show/hide rules panel">⚙ Rules</button>
+  <aside id="panel">
+    <h2>Evolution Rules</h2>
+
+    <!-- Preset selection -->
+    <label for="preset-select">Preset Rules</label>
+    <select id="preset-select"></select>
+    <p id="preset-desc" class="hint"></p>
+
+    <hr>
+
+    <!-- B/S editor (BS rules) -->
+    <div id="bs-editor">
+      <label for="neighborhood-select">Neighborhood</label>
+      <select id="neighborhood-select">
+        <option value="moore26">3D · 26 neighbors (faces+edges+corners)</option>
+        <option value="moore18">3D · 18 neighbors (faces+edges)</option>
+        <option value="moore6">3D · 6 neighbors (axial)</option>
+        <option value="moore8">2D · 8 neighbors (plane)</option>
+      </select>
+      <label>Birth B (empty → alive with B live neighbors, 0-26)</label>
+      <div class="checkbox-row" id="birth-boxes"></div>
+      <label>Survival S (alive stays with S live neighbors, 0-26)</label>
+      <div class="checkbox-row" id="survive-boxes"></div>
+      <div class="brief-row">
+        <code id="rule-brief">--</code>
+        <button id="btn-apply-rule">Apply Rule</button>
+      </div>
+    </div>
+
+    <!-- Decay rule editor -->
+    <div id="decay-editor" hidden>
+      <label for="decay-k">States k (2–255)</label>
+      <input type="range" id="decay-k" min="2" max="255" value="3">
+      <span id="decay-k-value">3</span>
+
+      <label>Birth B</label>
+      <div class="checkbox-row" id="decay-birth-boxes"></div>
+      <label>Survival S</label>
+      <div class="checkbox-row" id="decay-survive-boxes"></div>
+      <label for="decay-mode">Decay mode</label>
+      <select id="decay-mode">
+        <option value="recycle">recycle (pulse)</option>
+        <option value="countdown">countdown (cycle)</option>
+      </select>
+
+      <div class="brief-row">
+        <code id="rule-brief-decay">--</code>
+        <button id="btn-apply-rule-decay">Apply Rule</button>
+      </div>
+    </div>
+
+    <hr>
+
+    <!-- World boundary -->
+    <h2>Space Boundary</h2>
+    <p class="hint">Define a finite 3D box; particles outside it cannot survive.
+    Expand or move it freely within the infinite space.</p>
+    <label for="boundary-x0">Boundary (x0,y0,z0, x1,y1,z1)</label>
+    <div class="boundary-row">
+      <input type="number" id="boundary-x0" value="-30" placeholder="x0">
+      <input type="number" id="boundary-y0" value="-30" placeholder="y0">
+      <input type="number" id="boundary-z0" value="-5" placeholder="z0">
+      <input type="number" id="boundary-x1" value="30" placeholder="x1">
+      <input type="number" id="boundary-y1" value="30" placeholder="y1">
+      <input type="number" id="boundary-z1" value="5" placeholder="z1">
+    </div>
+    <div class="brief-row">
+      <button id="btn-apply-boundary">Apply Boundary</button>
+      <button id="btn-clear-boundary">Clear (Infinite)</button>
+    </div>
+
+    <!-- Structure library -->
+    <h2>Structure Library</h2>
+    <label for="pattern-select">Preset Structures</label>
+    <select id="pattern-select"></select>
+    <p id="pattern-desc" class="hint"></p>
+    <div class="brief-row">
+      <button id="btn-place-pattern">Place at Center</button>
+    </div>
+
+    <hr>
+
+    <div class="hint">
+      <p><strong>Controls</strong></p>
+      <ul>
+        <li>Right-drag — rotate view</li>
+        <li>Left-drag — pan view (zoom-adaptive)</li>
+        <li>Wheel — zoom (adaptive grid)</li>
+        <li>Ctrl+Left-drag — draw particles</li>
+        <li>Right-click — quick draw</li>
+        <li>Drag boundary corner handles — adjust space boundary</li>
+        <li>P — run/pause; S — step</li>
+      </ul>
+    </div>
+
+    <div id="status-line" class="status">Connecting…</div>
+  </aside>
+
+  <!-- ======================= Hover Info Tooltip ======================= -->
+  <div id="hover-info" class="hover-info" hidden></div>
+
+  <!-- ======================= Scripts ======================= -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

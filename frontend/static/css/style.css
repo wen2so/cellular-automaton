@@ -1,0 +1,296 @@
+/* =============================================================================
+   style.css —— 元胞自动机演示界面样式（亮色主题）
+
+   布局结构：
+     - #canvas    : 全屏 WebGPU 画布（底层，亮色背景）
+     - #toolbar   : 顶部半透明控制栏（flex 布局，可折叠）
+     - #panel     : 右侧半透明规则面板（可折叠）
+   ============================================================================= */
+
+/* ---------- 基础重置 ---------- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;           /* 禁止页面滚动（画布接管交互） */
+  font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  background: #f2f4f8;        /* 亮色背景：与 WebGPU 画布清屏色一致 */
+  color: #2c3a52;
+  font-size: 14px;
+}
+
+/* ---------- 画布 ---------- */
+#canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  cursor: grab;               /* 平移动手型光标 */
+  touch-action: none;         /* 移动端：禁止浏览器手势（缩放/滚动）干扰 */
+}
+
+/* ---------- 顶部控制栏 ---------- */
+#toolbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 10px 16px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(44, 58, 82, 0.12);
+  box-shadow: 0 1px 6px rgba(44, 58, 82, 0.08);
+  z-index: 10;
+  flex-wrap: wrap;
+  user-select: none;
+}
+
+#toolbar .brand { display: flex; align-items: baseline; gap: 8px; }
+#toolbar .brand h1 { font-size: 16px; font-weight: 600; color: #2f6fd6; }
+#toolbar .brand .subtitle { font-size: 12px; color: #7a8499; }
+
+#toolbar .group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border-left: 1px solid rgba(44, 58, 82, 0.12);
+}
+#toolbar .group:first-of-type { border-left: none; }
+
+#toolbar label { font-size: 12px; color: #5c6b84; white-space: nowrap; }
+
+/* ---------- 按钮 ---------- */
+button {
+  background: #ffffff;
+  color: #2c3a52;
+  border: 1px solid #d0d8e4;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+button:hover { background: #f0f4fa; border-color: #a8b6cc; }
+button:active { transform: translateY(1px); }
+button.primary { background: #2f6fd6; border-color: #2f6fd6; color: #fff; }
+button.primary:hover { background: #3a7de8; }
+button.active { background: #2f6fd6; border-color: #2f6fd6; color: #fff; }
+
+/* ---------- 滑块 ---------- */
+input[type="range"] {
+  accent-color: #2f6fd6;
+  width: 110px;
+}
+
+/* ---------- 统计信息 ---------- */
+#toolbar .stats span {
+  font-size: 12px;
+  color: #5c6b84;
+  font-variant-numeric: tabular-nums;
+}
+#toolbar .stats span::before { content: "· "; color: #b0bccd; }
+#toolbar .stats span:first-child::before { content: ""; }
+
+/* ---------- 画笔行 ---------- */
+.brush-row { display: flex; gap: 6px; align-items: center; }
+select {
+  background: #ffffff;
+  color: #2c3a52;
+  border: 1px solid #d0d8e4;
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-size: 13px;
+  outline: none;
+}
+select:focus { border-color: #2f6fd6; }
+
+/* ---------- 边界输入行 ---------- */
+.boundary-row {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin: 4px 0 8px;
+}
+.boundary-row input[type="number"] {
+  width: 62px;
+  background: #ffffff;
+  color: #2c3a52;
+  border: 1px solid #d0d8e4;
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 13px;
+  outline: none;
+}
+.boundary-row input[type="number"]:focus {
+  border-color: #2f6fd6;
+}
+
+/* ---------- 右侧面板 ---------- */
+#panel {
+  position: fixed;
+  top: 58px;
+  right: 0;
+  width: 300px;
+  max-height: calc(100vh - 74px);
+  overflow-y: auto;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  border-left: 1px solid rgba(44, 58, 82, 0.12);
+  box-shadow: -1px 0 6px rgba(44, 58, 82, 0.06);
+  padding: 16px;
+  z-index: 10;
+  user-select: none;
+}
+
+#panel h2 {
+  font-size: 15px;
+  margin-bottom: 12px;
+  color: #2f6fd6;
+}
+
+#panel label {
+  display: block;
+  font-size: 12px;
+  color: #5c6b84;
+  margin: 10px 0 4px;
+}
+
+#panel select {
+  width: 100%;
+  margin-bottom: 6px;
+}
+
+#panel hr {
+  border: none;
+  border-top: 1px solid rgba(44, 58, 82, 0.12);
+  margin: 14px 0;
+}
+
+.hint {
+  font-size: 12px;
+  color: #7a8499;
+  line-height: 1.6;
+}
+.hint ul { padding-left: 16px; margin-top: 4px; }
+.hint strong { color: #5c6b84; }
+
+/* ---------- 规则编辑 ---------- */
+.checkbox-row {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin: 2px 0 4px;
+}
+.checkbox-row .chip {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  border: 1px solid #d0d8e4;
+  background: #ffffff;
+  color: #7a8499;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.12s;
+}
+.checkbox-row .chip.on {
+  background: #2f6fd6;
+  border-color: #2f6fd6;
+  color: #fff;
+}
+.checkbox-row .chip:hover { border-color: #2f6fd6; }
+
+.brief-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.brief-row code {
+  flex: 1;
+  background: #f0f4fa;
+  border: 1px solid #d0d8e4;
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 13px;
+  color: #2f6fd6;
+  font-family: "Cascadia Code", Consolas, monospace;
+}
+
+/* ---------- 状态行 ---------- */
+#status-line.status {
+  margin-top: 12px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #f0f4fa;
+  font-size: 12px;
+  color: #5c6b84;
+  border: 1px solid #d0d8e4;
+}
+#status-line.status.error { color: #c0392b; border-color: #e8b4a8; background: #fdf0ee; }
+#status-line.status.ok { color: #1e8449; border-color: #a8d8b8; background: #effaf2; }
+
+/* ---------- 折叠开关 ---------- */
+#panel-toggle {
+  position: fixed;
+  top: 66px;
+  right: 308px;
+  z-index: 11;
+  padding: 4px 8px;
+  font-size: 12px;
+  opacity: 0.9;
+  transition: right 0.2s;
+}
+#panel.hidden { transform: translateX(100%); }
+#panel { transition: transform 0.2s; }
+#panel.hidden + #panel-toggle { right: 8px; }
+
+/* ---------- hidden 属性与 flex 布局的兼容 ---------- */
+#toolbar .group[hidden],
+#panel [hidden] {
+  display: none !important;
+}
+
+/* ---------- Hover 信息浮层 ---------- */
+.hover-info {
+  position: fixed;
+  pointer-events: none;          /* 不拦截鼠标事件 */
+  z-index: 20;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid #c8d4e4;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(44, 58, 82, 0.15);
+  padding: 8px 12px;
+  font-size: 12px;
+  color: #2c3a52;
+  line-height: 1.7;
+  font-family: "Cascadia Code", Consolas, monospace;
+  white-space: nowrap;
+}
+.hover-info .coord { color: #2f6fd6; font-weight: 600; }
+.hover-info .state-chip {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+/* ---------- 移动端适配 ---------- */
+@media (max-width: 860px) {
+  #toolbar { gap: 10px; padding: 8px 10px; }
+  #toolbar .stats { display: none; }
+  #panel { width: 260px; }
+  #panel-toggle { right: 268px; }
+}
