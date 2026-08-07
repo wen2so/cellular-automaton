@@ -220,7 +220,7 @@ class SimulationSession:
                     x0, y0, z0, x1, y1, z1 = (int(v) for v in boundary)
                     self.engine.set_boundary((x0, y0, z0, x1, y1, z1))
                 except (ValueError, TypeError):
-                    await self._enqueue({"type": "error", "message": "Invalid boundary format, expected [x0,y0,z0,x1,y1,z1] or null"})
+                    await self._enqueue({"type": "error", "message": "边界格式无效，应为 [x0,y0,z0,x1,y1,z1] 或 null"})
                     return
             await self._enqueue({
                 "type": "boundary_ack",
@@ -229,7 +229,7 @@ class SimulationSession:
             # 边界设置后同步一次完整快照（前端更新边界框显示）
             await self._enqueue(self._build_init_message())
         else:
-            await self._enqueue({"type": "error", "message": f"Unknown message type: {mtype}"})
+            await self._enqueue({"type": "error", "message": f"未知消息类型: {mtype}"})
 
     # ------------------------------------------------------------------
     # 命令实现
@@ -568,8 +568,8 @@ if __name__ == "__main__":
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     print("=" * 60)
-    print("  Particle Field - Web Demo Server")
+    print("  粒子场 - Web 演示服务器")
     print(f"  URL: http://127.0.0.1:8000")
-    print("  Press Ctrl+C to stop")
+    print("  按 Ctrl+C 停止")
     print("=" * 60)
     uvicorn.run(app, host="127.0.0.1", port=8000, log_level="warning")

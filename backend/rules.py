@@ -221,7 +221,7 @@ class DecayRule(Rule):
 PRESETS: dict[str, tuple[Rule, str, str]] = {
     "life3d": (
         BSRule(birth=frozenset({5}), survive=frozenset({6, 7, 8}), neighborhood="moore26"),
-        "Stable Aggregate",
+        "稳定聚集体",
         "B5/S678 · 26 邻居（面+边+体对角）\n"
         "经典三维演化法则：空位周围恰好 5 个活跃粒子时产生新粒子，\n"
         "活跃粒子在 6-8 个活跃邻居时维持。支持稳定的立体块结构，\n"
@@ -229,49 +229,49 @@ PRESETS: dict[str, tuple[Rule, str, str]] = {
     ),
     "life3d2": (
         BSRule(birth=frozenset({4, 5}), survive=frozenset({5, 6, 7, 8}), neighborhood="moore26"),
-        "Active Aggregate",
+        "活跃聚集体",
         "B45/S5678 · 26 邻居（面+边+体对角）\n"
         "更活跃的演化变体：产生条件放宽到 4-5 个活跃邻居，\n"
         "产生更丰富多样的立体结构，适合观赏。",
     ),
     "highlife3d": (
         BSRule(birth=frozenset({4}), survive=frozenset({3, 4, 5}), neighborhood="moore18"),
-        "Adjacent Aggregate",
+        "相邻聚集体",
         "B4/S345 · 18 邻居（面+边，不含体对角）\n"
         "邻居只计算面相邻和边相邻的演化法则，\n"
         "支持特殊的复制结构行为。",
     ),
     "seeds3d": (
         BSRule(birth=frozenset({2}), survive=frozenset(), neighborhood="moore26"),
-        "Spreading Particles",
+        "蔓延粒子",
         "B2/S · 26 邻居（面+边+体对角）\n"
         "仅产生法则：任何恰好 2 个活跃邻居的空位都会产生新粒子，\n"
         "产生雪花般的蔓延图案，没有稳定结构。",
     ),
     "maze3d": (
         BSRule(birth=frozenset({3}), survive=frozenset({1, 2, 3}), neighborhood="moore26"),
-        "Maze Texture",
+        "迷宫纹理",
         "B3/S123 · 26 邻居（面+边+体对角）\n"
         "在 3D 空间中生成迷宫般的纹理结构，\n"
         "初始随机种子会长成复杂的通道网络。",
     ),
     "daynight3d": (
         BSRule(birth=frozenset({3, 4, 5, 6}), survive=frozenset({3, 4, 5, 6}), neighborhood="moore6"),
-        "Mirror Symmetry",
+        "镜像对称",
         "B3456/S3456 · 6 邻居（仅轴向）\n"
         "自互补法则：只使用轴向 6 邻居，\n"
         "图案镜像对称，适合慢速演化观察。",
     ),
     "briansbrain3d": (
         DecayRule(k=3, birth=frozenset({2}), survive=frozenset(), decay_mode="recycle"),
-        "Pulse Waves",
+        "脉冲波",
         "三态衰变 · 6 邻居（仅轴向）\n"
         "脉冲信号沿三维网格传播，\n"
         "形成闪烁的波浪结构。适合观察三维传播。",
     ),
     "cyclic3d": (
         DecayRule(k=6, birth=frozenset({2}), survive=frozenset(), decay_mode="countdown"),
-        "Cyclic Spiral",
+        "循环螺旋",
         "六态循环 · 6 邻居（仅轴向）\n"
         "状态逐级循环的演化法则，\n"
         "自组织形成旋转的三维螺旋波。",

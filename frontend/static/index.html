@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Particle Field · WebGPU Infinite Space</title>
+  <title>粒子场 · WebGPU 无限空间</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -13,45 +13,45 @@
   <!-- ======================= Top Toolbar ======================= -->
   <header id="toolbar">
     <div class="brand">
-      <h1>Particle Field</h1>
-      <span class="subtitle">WebGPU · Infinite Space</span>
+      <h1>粒子场</h1>
+      <span class="subtitle">WebGPU · 无限空间</span>
     </div>
 
-    <!-- Playback controls -->
+    <!-- 播放控制 -->
     <div class="group">
-      <button id="btn-play" class="primary" title="Space">▶ Run</button>
-      <button id="btn-step" title="Single step (S)">⏭ Step</button>
-      <button id="btn-clear" title="Clear all particles">🗑 Clear</button>
-      <button id="btn-reseed" title="Random seed particles">🎲 Random</button>
+      <button id="btn-play" class="primary" title="空格">▶ 运行</button>
+      <button id="btn-step" title="单步演化 (S)">⏭ 单步</button>
+      <button id="btn-clear" title="清空全部粒子">🗑 清空</button>
+      <button id="btn-reseed" title="随机撒播粒子">🎲 随机</button>
     </div>
 
-    <!-- Speed control -->
+    <!-- 速度控制 -->
     <div class="group speed">
-      <label for="tps">Speed</label>
+      <label for="tps">速度</label>
       <input type="range" id="tps" min="1" max="120" step="1" value="10">
-      <span id="tps-value">10 t/s</span>
+      <span id="tps-value">10 步/秒</span>
     </div>
 
-    <!-- Stats -->
+    <!-- 统计 -->
     <div class="group stats">
-      <span id="stat-cells">Particles: 0</span>
+      <span id="stat-cells">粒子: 0</span>
       <span id="stat-tick">tick: 0</span>
       <span id="stat-fps">fps: --</span>
     </div>
 
-    <!-- Brush tools -->
+    <!-- 画笔工具 -->
     <div class="group brush">
-      <label>Brush</label>
+      <label>画笔</label>
       <div class="brush-row">
-        <button id="brush-draw" class="active" title="Left-click draw / Right-click erase">✏ Draw</button>
-        <button id="brush-eraser" title="Toggle erase mode">🧽 Erase</button>
-        <select id="brush-size" title="Brush radius">
+        <button id="brush-draw" class="active" title="左键绘制 / 右键擦除">✏ 绘制</button>
+        <button id="brush-eraser" title="切换擦除模式">🧽 擦除</button>
+        <select id="brush-size" title="画笔半径">
           <option value="1">1×1</option>
           <option value="2">2×2</option>
           <option value="4">4×4</option>
           <option value="8">8×8</option>
         </select>
-        <select id="layer-select" title="Draw layer (z coordinate)">
+        <select id="layer-select" title="绘制图层 (z 坐标)">
           <option value="-2">z=-2</option>
           <option value="-1">z=-1</option>
           <option value="0" selected>z=0</option>
@@ -61,73 +61,73 @@
       </div>
     </div>
 
-    <!-- State picker (multi-state rules) -->
+    <!-- 状态选择器（多状态规则） -->
     <div class="group" id="state-picker" hidden>
-      <label for="brush-state">State</label>
+      <label for="brush-state">状态</label>
       <select id="brush-state"></select>
     </div>
   </header>
 
-  <!-- ======================= Right Rules Panel ======================= -->
-  <button id="panel-toggle" title="Show/hide rules panel">⚙ Rules</button>
+  <!-- ======================= 右侧规则面板 ======================= -->
+  <button id="panel-toggle" title="显示/隐藏规则面板">⚙ 规则</button>
   <aside id="panel">
-    <h2>Evolution Rules</h2>
+    <h2>演化规则</h2>
 
-    <!-- Preset selection -->
-    <label for="preset-select">Preset Rules</label>
+    <!-- 预设选择 -->
+    <label for="preset-select">预设规则</label>
     <select id="preset-select"></select>
     <p id="preset-desc" class="hint"></p>
 
     <hr>
 
-    <!-- B/S editor (BS rules) -->
+    <!-- B/S 规则编辑器 -->
     <div id="bs-editor">
-      <label for="neighborhood-select">Neighborhood</label>
+      <label for="neighborhood-select">邻居结构</label>
       <select id="neighborhood-select">
-        <option value="moore26">3D · 26 neighbors (faces+edges+corners)</option>
-        <option value="moore18">3D · 18 neighbors (faces+edges)</option>
-        <option value="moore6">3D · 6 neighbors (axial)</option>
-        <option value="moore8">2D · 8 neighbors (plane)</option>
+        <option value="moore26">3D · 26 邻居（面+边+角）</option>
+        <option value="moore18">3D · 18 邻居（面+边）</option>
+        <option value="moore6">3D · 6 邻居（轴向）</option>
+        <option value="moore8">2D · 8 邻居（平面）</option>
       </select>
-      <label>Birth B (empty → alive with B live neighbors, 0-26)</label>
+      <label>出生 B（空位周围有 B 个活邻居时产生，0-26）</label>
       <div class="checkbox-row" id="birth-boxes"></div>
-      <label>Survival S (alive stays with S live neighbors, 0-26)</label>
+      <label>存活 S（活细胞在 S 个活邻居时继续存活，0-26）</label>
       <div class="checkbox-row" id="survive-boxes"></div>
       <div class="brief-row">
         <code id="rule-brief">--</code>
-        <button id="btn-apply-rule">Apply Rule</button>
+        <button id="btn-apply-rule">应用规则</button>
       </div>
     </div>
 
-    <!-- Decay rule editor -->
+    <!-- 衰变规则编辑器 -->
     <div id="decay-editor" hidden>
-      <label for="decay-k">States k (2–255)</label>
+      <label for="decay-k">状态数 k（2–255）</label>
       <input type="range" id="decay-k" min="2" max="255" value="3">
       <span id="decay-k-value">3</span>
 
-      <label>Birth B</label>
+      <label>出生 B</label>
       <div class="checkbox-row" id="decay-birth-boxes"></div>
-      <label>Survival S</label>
+      <label>存活 S</label>
       <div class="checkbox-row" id="decay-survive-boxes"></div>
-      <label for="decay-mode">Decay mode</label>
+      <label for="decay-mode">衰变模式</label>
       <select id="decay-mode">
-        <option value="recycle">recycle (pulse)</option>
-        <option value="countdown">countdown (cycle)</option>
+        <option value="recycle">循环（脉冲）</option>
+        <option value="countdown">倒计时（周期）</option>
       </select>
 
       <div class="brief-row">
         <code id="rule-brief-decay">--</code>
-        <button id="btn-apply-rule-decay">Apply Rule</button>
+        <button id="btn-apply-rule-decay">应用规则</button>
       </div>
     </div>
 
     <hr>
 
-    <!-- World boundary -->
-    <h2>Space Boundary</h2>
-    <p class="hint">Define a finite 3D box; particles outside it cannot survive.
-    Expand or move it freely within the infinite space.</p>
-    <label for="boundary-x0">Boundary (x0,y0,z0, x1,y1,z1)</label>
+    <!-- 世界边界 -->
+    <h2>空间边界</h2>
+    <p class="hint">定义有限的三维盒区域，区域外的粒子无法存活。
+    可在无限空间中自由移动或缩放它。</p>
+    <label for="boundary-x0">边界（x0,y0,z0 至 x1,y1,z1）</label>
     <div class="boundary-row">
       <input type="number" id="boundary-x0" value="-30" placeholder="x0">
       <input type="number" id="boundary-y0" value="-30" placeholder="y0">
@@ -137,35 +137,35 @@
       <input type="number" id="boundary-z1" value="5" placeholder="z1">
     </div>
     <div class="brief-row">
-      <button id="btn-apply-boundary">Apply Boundary</button>
-      <button id="btn-clear-boundary">Clear (Infinite)</button>
+      <button id="btn-apply-boundary">应用边界</button>
+      <button id="btn-clear-boundary">清除（无限）</button>
     </div>
 
-    <!-- Structure library -->
-    <h2>Structure Library</h2>
-    <label for="pattern-select">Preset Structures</label>
+    <!-- 结构库 -->
+    <h2>结构库</h2>
+    <label for="pattern-select">预设结构</label>
     <select id="pattern-select"></select>
     <p id="pattern-desc" class="hint"></p>
     <div class="brief-row">
-      <button id="btn-place-pattern">Place at Center</button>
+      <button id="btn-place-pattern">放置在中心</button>
     </div>
 
     <hr>
 
     <div class="hint">
-      <p><strong>Controls</strong></p>
+      <p><strong>操作说明</strong></p>
       <ul>
-        <li>Right-drag — rotate view</li>
-        <li>Left-drag — pan view (zoom-adaptive)</li>
-        <li>Wheel — zoom (adaptive grid)</li>
-        <li>Ctrl+Left-drag — draw particles</li>
-        <li>Right-click — quick draw</li>
-        <li>Drag boundary corner handles — adjust space boundary</li>
-        <li>P — run/pause; S — step</li>
+        <li>右键拖拽 — 旋转视角</li>
+        <li>左键拖拽 — 平移视角（随缩放自适应）</li>
+        <li>滚轮 — 缩放（自适应网格）</li>
+        <li>Ctrl+左键拖拽 — 绘制粒子</li>
+        <li>右键 — 快速绘制</li>
+        <li>拖拽边界角点手柄 — 调整空间边界</li>
+        <li>P — 运行/暂停；S — 单步</li>
       </ul>
     </div>
 
-    <div id="status-line" class="status">Connecting…</div>
+    <div id="status-line" class="status">连接中…</div>
   </aside>
 
   <!-- ======================= Hover Info Tooltip ======================= -->

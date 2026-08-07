@@ -47,11 +47,11 @@ const camera = new OrbitCamera(canvas);
  */
 async function initWebGPU() {
   if (!navigator.gpu) {
-    throw new Error("WebGPU is not supported in this browser. Please use Chrome 113+ / Edge 113+ / Firefox 126+ / Safari 18+.");
+    throw new Error("当前浏览器不支持 WebGPU，请使用 Chrome 113+ / Edge 113+ / Firefox 126+ / Safari 18+。");
   }
   const adapter = await navigator.gpu.requestAdapter();
   if (!adapter) {
-    throw new Error("Failed to get GPU adapter (no GPU available).");
+    throw new Error("无法获取 GPU 适配器（没有可用的 GPU）。");
   }
   return adapter.requestDevice();
 }
@@ -70,7 +70,7 @@ const ui = new UI({ ws: null, getCamCenter: () => camera.target, statusEl });
 // WSClient 回调集合
 const wsClient = new WSClient(store, {
   onInit(rule, brief, stats) {
-    ui.setStatus(`Connected · Rule ${brief}`, "ok");
+    ui.setStatus(`已连接 · 规则 ${brief}`, "ok");
     ui.onRuleAck(rule, brief);
     // 同步边界（快照中携带 boundary 字段时）
     if (renderer && stats && stats.boundary !== undefined) {
@@ -81,13 +81,13 @@ const wsClient = new WSClient(store, {
     ui.updateStats(stats);
   },
   onPaused(reason, message) {
-    ui.setStatus(message || "Paused", "error");
+    ui.setStatus(message || "已暂停", "error");
   },
   onError(message) {
     ui.setStatus(message, "error");
   },
   onStatusChange(connected) {
-    ui.setStatus(connected ? "Connected" : "Disconnected, reconnecting…", connected ? "ok" : "error");
+    ui.setStatus(connected ? "已连接" : "连接断开，正在重连…", connected ? "ok" : "error");
   },
   onRuleAck(rule, brief) {
     ui.onRuleAck(rule, brief);
@@ -315,7 +315,7 @@ function showHover(sx, sy, x, y, z, state) {
   const chipColor = stateColors[Math.min(state - 1, stateColors.length - 1)] || "#555";
   hoverInfo.innerHTML = `
     <span class="state-chip" style="background:${chipColor}"></span>
-    State <b>${state}</b><br>
+    状态 <b>${state}</b><br>
     <span class="coord">(${x}, ${y}, ${z})</span>
   `;
   // 浮层跟随鼠标（+12px 偏移避免遮挡）
@@ -453,7 +453,7 @@ function niceStep(target) {
 // ---------------------------------------------------------------------------
 
 async function main() {
-  ui.setStatus("Initializing WebGPU…");
+  ui.setStatus("正在初始化 WebGPU…");
   try {
     const device = await initWebGPU();
     renderer = new CellRenderer(device, canvas, camera);
@@ -472,11 +472,11 @@ async function main() {
       },
     };
 
-    ui.setStatus("WebGPU ready, connecting to server…");
+    ui.setStatus("WebGPU 就绪，正在连接服务器…");
     wsClient.connect();
     requestAnimationFrame(renderFrame);
   } catch (err) {
-    ui.setStatus(`Initialization failed: ${err.message}`, "error");
+    ui.setStatus(`初始化失败: ${err.message}`, "error");
     console.error(err);
   }
 }

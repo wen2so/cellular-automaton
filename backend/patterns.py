@@ -149,34 +149,34 @@ def make_helix(turns: int = 2, radius: int = 4, pitch: int = 2) -> list[tuple[in
 #: 图案表：id -> (坐标列表, 展示名, 描述, 适用规则类型)
 PATTERNS: dict[str, tuple[list, str, str, str]] = {
     "glider": (
-        GLIDER, "Glider", "Classic 2D glider: moves diagonally, period 4 (for 2D rules)", "2d",
+        GLIDER, "滑翔机", "经典 2D 滑翔机：沿对角线移动，周期 4（适用于 2D 规则）", "2d",
     ),
     "gosper": (
-        GOSPER_GUN, "Gosper Gun", "Classic oscillator that continuously emits gliders (for 2D rules)", "2d",
+        GOSPER_GUN, "高斯帕机枪", "经典振荡器：持续发射滑翔机（适用于 2D 规则）", "2d",
     ),
     "block": (
-        BLOCK, "Block", "2x2 still life: never changes (2D rules)", "2d",
+        BLOCK, "方块", "2×2 静物：永不变化（2D 规则）", "2d",
     ),
     "blinker": (
-        BLINKER, "Blinker", "Horizontal line of 3: period-2 oscillator (2D rules)", "2d",
+        BLINKER, "闪烁器", "3 连水平线：周期 2 振荡器（2D 规则）", "2d",
     ),
     "pulsar": (
-        PULSAR, "Pulsar", "Large period-3 oscillator (2D rules)", "2d",
+        PULSAR, "脉冲星", "大型周期 3 振荡器（2D 规则）", "2d",
     ),
     "lwss": (
-        LWSS, "LWSS", "Lightweight spaceship flying horizontally (2D rules)", "2d",
+        LWSS, "轻型飞船", "水平飞行的轻型太空船（2D 规则）", "2d",
     ),
     "cube3d": (
-        make_cube(3), "3D Cube", "3x3x3 solid cube (for 3D rules, stable under B5/S678)", "3d",
+        make_cube(3), "3D 立方体", "3×3×3 实心立方体（适用于 3D 规则，在 B5/S678 下稳定）", "3d",
     ),
     "cross3d": (
-        make_cross(3), "3D Cross", "Cross arms along three axes (for 3D rules)", "3d",
+        make_cross(3), "3D 十字", "沿三个坐标轴伸展的十字（适用于 3D 规则）", "3d",
     ),
     "sphere3d": (
-        make_sphere(3), "3D Sphere", "Solid sphere of radius 3 (for 3D rules)", "3d",
+        make_sphere(3), "3D 球体", "半径 3 的实心球体（适用于 3D 规则）", "3d",
     ),
     "helix3d": (
-        make_helix(2, 4, 2), "3D Helix", "Spiral rising around the z-axis (for 3D rules)", "3d",
+        make_helix(2, 4, 2), "3D 螺旋", "绕 z 轴盘旋上升的螺旋（适用于 3D 规则）", "3d",
     ),
 }
 

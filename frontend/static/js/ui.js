@@ -106,7 +106,7 @@ export class UI {
 
     // 速度滑块
     el.tps.addEventListener("input", () => {
-      el.tpsValue.textContent = `${el.tps.value} t/s`;
+      el.tpsValue.textContent = `${el.tps.value} 步/秒`;
       this.ws.setTps(Number(el.tps.value));
     });
 
@@ -181,7 +181,7 @@ export class UI {
       }
       sel.addEventListener("change", () => this._applyPreset(sel.value));
     } catch (err) {
-      this.setStatus(`Failed to load presets: ${err.message}`, "error");
+      this.setStatus(`加载预设失败: ${err.message}`, "error");
     }
   }
 
@@ -283,7 +283,7 @@ export class UI {
     const b = this._readChips(this.el.decayBirthBoxes).join("") || "none";
     const s = this._readChips(this.el.decaySurviveBoxes).join("") || "none";
     this.el.ruleBriefDecay.textContent =
-      `Decay k=${k} B${b}/S${s} (${this.el.decayMode.value})`;
+      `衰变 k=${k} B${b}/S${s}（${this.el.decayMode.value}）`;
   }
 
   /** 绑定规则应用按钮与衰变编辑器控件。 */
@@ -394,7 +394,7 @@ export class UI {
     const x0 = v("boundary-x0"), y0 = v("boundary-y0"), z0 = v("boundary-z0");
     const x1 = v("boundary-x1"), y1 = v("boundary-y1"), z1 = v("boundary-z1");
     this.ws.setBoundary([x0, y0, z0, x1, y1, z1]);
-    this.setStatus(`Boundary set: [${x0},${y0},${z0}] - [${x1},${y1},${z1}]`, "ok");
+    this.setStatus(`边界已设置: [${x0},${y0},${z0}] - [${x1},${y1},${z1}]`, "ok");
   }
 
   /**
@@ -402,7 +402,7 @@ export class UI {
    */
   clearBoundary() {
     this.ws.setBoundary(null);
-    this.setStatus("Boundary cleared (infinite space)", "ok");
+    this.setStatus("边界已清除（无限空间）", "ok");
   }
 
   // ------------------------------------------------------------------
@@ -438,10 +438,10 @@ export class UI {
         if (!p) return;
         const c = this.getCamCenter();
         this.ws.placePattern(p.id, c.x, c.y, this.drawLayer);
-        this.setStatus(`Placed structure: ${p.name}`, "ok");
+        this.setStatus(`已放置结构: ${p.name}`, "ok");
       });
     } catch (err) {
-      this.setStatus(`Failed to load structures: ${err.message}`, "error");
+      this.setStatus(`加载结构失败: ${err.message}`, "error");
     }
   }
 
@@ -466,7 +466,7 @@ export class UI {
    * @param {object} stats {cells, tick, playing}
    */
   updateStats(stats) {
-    this.el.statCells.textContent = `Particles: ${stats.cells.toLocaleString()}`;
+    this.el.statCells.textContent = `粒子: ${stats.cells.toLocaleString()}`;
     this.el.statTick.textContent = `tick: ${stats.tick.toLocaleString()}`;
     if (stats.playing !== undefined) this._setPlaying(stats.playing);
   }
@@ -487,7 +487,7 @@ export class UI {
    */
   _setPlaying(playing) {
     this.playing = playing;
-    this.el.btnPlay.textContent = playing ? "⏸ Pause" : "▶ Run";
+    this.el.btnPlay.textContent = playing ? "⏸ 暂停" : "▶ 运行";
     this.el.btnPlay.classList.toggle("primary", !playing);
   }
 
@@ -499,6 +499,6 @@ export class UI {
    */
   onRuleAck(rule, brief) {
     this._syncRuleEditor(rule);
-    this.setStatus(`Rule applied: ${brief}`, "ok");
+    this.setStatus(`规则已应用: ${brief}`, "ok");
   }
 }
