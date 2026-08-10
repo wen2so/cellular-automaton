@@ -43,7 +43,7 @@ python -m pytest tests/test_engine.py::TestLife::test_glider_moves -v
 
 ### 前端（frontend/static/js/，原生 ES modules）
 
-- **main.js** — 入口：组装所有模块、画布交互（绘制/旋转/平移）、统一渲染循环（每帧：网格线重建 → 数据上传 → 绘制）。出生动画通过 monkeypatch `WSClient.prototype.applyDiff` 挂钩标记出生细胞。提供 `window.__caDebug` 调试钩子。
+- **main.js** — 入口：组装所有模块、画布交互（绘制/旋转/平移）、统一渲染循环（每帧：网格线重建 → 数据上传 → 绘制）。出生动画通过 WSClient 的 `onDiff(cells)` 回调标记出生细胞。提供 `window.__caDebug` 调试钩子。
 - **wsClient.js** — `CellStore`（前端稀疏存储：平行数组 + `keyMap` Map 做 O(1) 查询，删除用尾部交换，空洞超 1/4 压缩，`dirtyVersion` 版本号驱动渲染增量更新）+ `WSClient`（WebSocket 客户端，2 秒自动重连）。
 - **renderer.js** — WebGPU 渲染器（WGSL 着色器内嵌）：instanced billboard quad 绘制细胞圆点、自适应间距网格线、坐标轴、世界边界框。细胞实例上限 65536（`MAX_POINTS`/`MAX_RENDER`），超限截断并在 UI 警告。状态 1-7 固定调色板，>=8 自动 HSV 循环色相。
 - **camera.js** — 3D 轨道相机（球坐标系 eye + 注视 target），`screenToWorld` 做屏幕→指定 z 平面交点（绘制与拾取用）。世界约定 x 右、y 前、z 上。

@@ -11,11 +11,13 @@
 //   7. 统一渲染循环：每帧重建数据 → 上传 → 绘制（与交互无关，
 //      保证拖动时与静止时刷新一致）
 //
-// 交互设计（3D）：
-//   - 左键拖动：旋转视角（导航模式）/ 绘制细胞（绘制模式，空格切换）
-//   - 中键/右键拖动：平移视口
+// 交互设计（3D，CAD 风格）：
+//   - 左键拖动：平移视口（裸左键）
+//   - 右键拖动：旋转视角；右键单击：快捷绘制
+//   - Ctrl+左键拖拽：绘制（Ctrl+Shift+左键擦除，取决于画笔模式）
+//   - Shift+左键拖动：旋转视角（备用）
 //   - 滚轮：缩放（锚点为光标）；双击：放大
-//   - 空格：导航/绘制模式切换；P：播放/暂停；S：单步
+//   - 空格：运行/暂停；S：单步
 //
 // 出生动画：WSClient 的 diff 回调记录"出生细胞"（new>0 && old==0），
 //   渲染循环按帧计数递减年龄，出生后约 10 帧白热放大。
@@ -93,8 +95,8 @@ const wsClient = new WSClient(store, {
     ui.onRuleAck(rule, brief);
   },
   // diff 回调：记录出生细胞（用于出生脉冲动画）
-  onDiff() {
-    collectBirths();
+  onDiff(cells) {
+    markBorn(cells);
   },
 });
 
@@ -155,14 +157,6 @@ function cellSizeFactor(x, y, z, state) {
   const stateBoost = Math.min(state - 1, 6) * 0.05;   // 状态越高越大
   return Math.min(base + stateBoost, 1.2);
 }
-
-// 把 markBorn 挂钩到 WSClient 的 applyDiff（在 wsClient 层调用）
-// —— 通过 monkeypatch：WSClient.applyDiff 原方法包装
-const _origApplyDiff = WSClient.prototype.applyDiff;
-WSClient.prototype.applyDiff = function (cells) {
-  _origApplyDiff.call(this, cells);
-  markBorn(cells);
-};
 
 // ---------------------------------------------------------------------------
 // 6. 画布交互（CAD 风格：右键旋转 / 左键平移 / Ctrl+左键绘制）

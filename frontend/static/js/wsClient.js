@@ -367,7 +367,7 @@ export class WSClient {
         // 增量更新（演化 diff 与绘制 diff 同样处理）
         this.store.applyDiff(msg.cells);
         this.cb.onStats?.(msg.stats);
-        this.cb.onDiff?.();
+        this.cb.onDiff?.(msg.cells);
         break;
       }
       case "stats":

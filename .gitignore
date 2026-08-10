@@ -22,3 +22,6 @@ Thumbs.db
 # --- 日志 / 临时文件 ---
 *.log
 tmp/
+
+# --- 本地个人配置（含本机绝对路径，勿提交）---
+.claude/launch.json
